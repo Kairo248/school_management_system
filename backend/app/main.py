@@ -6,13 +6,20 @@ from app.core.config import settings
 
 app = FastAPI(title=settings.app_name)
 
-# Browser origins from CORS_ORIGINS (local Vue + Render frontend in prod).
+# Browser CORS: explicit list + any https://*.onrender.com frontend.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
+    allow_origin_regex=r"https://.*\.onrender\.com",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+)
+
+print(
+    "CORS allow_origins=",
+    settings.cors_origin_list,
+    "allow_origin_regex=https://*.onrender.com",
 )
 
 # Register route modules
@@ -34,4 +41,5 @@ def health_check():
         "status": "ok",
         "app": settings.app_name,
         "env": settings.app_env,
+        "cors_origins": settings.cors_origin_list,
     }

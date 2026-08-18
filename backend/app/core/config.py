@@ -50,7 +50,13 @@ class Settings(BaseSettings):
 
     @property
     def cors_origin_list(self) -> list[str]:
-        return [part.strip() for part in self.cors_origins.split(",") if part.strip()]
+        origins: list[str] = []
+        for part in self.cors_origins.split(","):
+            # Strip quotes/spaces/trailing slash (common Render env mistakes)
+            cleaned = part.strip().strip("\"'").rstrip("/")
+            if cleaned:
+                origins.append(cleaned)
+        return origins
 
 
 settings = Settings()
