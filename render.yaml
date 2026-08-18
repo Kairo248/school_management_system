@@ -37,7 +37,7 @@ services:
     name: campus-register-web
     runtime: static
     rootDir: frontend
-    plan: free
+    # Static sites have no instance plan — they are always free. Do not set plan: free.
     buildCommand: npm ci && npm run build
     staticPublishPath: dist
     envVars:
