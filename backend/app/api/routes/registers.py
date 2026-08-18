@@ -26,7 +26,6 @@ from app.services.daily_register import (
 from app.services.ocr_extract import OcrExtractError
 from app.services.register_ocr import extract_register_marks_from_scan
 from app.services.register_ops import build_register_summary, list_class_registers
-from app.services.wallet_earning import get_active_earning_rule
 
 router = APIRouter(prefix="/classes", tags=["daily-registers"])
 
@@ -152,19 +151,11 @@ def upsert_daily_register(
     """
     Save draft or submit the daily register.
 
-    On submit: locks register and credits student + teacher wallets.
+    On submit: locks the register. Wallet credits are applied only when
+    active earning rules exist; otherwise the register is still created.
     """
     school_class = get_class_or_404(db, class_id)
     assert_can_access_class(current_user, school_class)
-
-    if payload.status == RegisterStatus.SUBMITTED:
-        try:
-            get_active_earning_rule(db)
-        except ValueError as exc:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail=str(exc),
-            ) from None
 
     try:
         return save_daily_register(

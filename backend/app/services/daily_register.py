@@ -224,12 +224,6 @@ def save_daily_register(
             detail="This register is already submitted and locked",
         )
 
-    if payload.status == RegisterStatus.SUBMITTED and school_class.teacher_id is None:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Class has no assigned teacher; cannot submit register for wallet credits",
-        )
-
     if existing is None:
         register = DailyRegister(
             class_id=school_class.id,
@@ -337,7 +331,16 @@ def _apply_wallet_credits(
     school_class: SchoolClass,
     created_by: int,
 ) -> tuple[list[WalletCreditSummary], Decimal]:
+    """
+    Credit wallets from a submitted register when earning rules exist.
+
+    If no active rules are configured (or class has no teacher), skip wallet
+    population and still allow the register submit to succeed.
+    """
     rule = get_active_earning_rule(db)
+    if rule is None:
+        return [], Decimal("0")
+
     credits: list[WalletCreditSummary] = []
     percents: list[Decimal] = []
 
@@ -384,13 +387,15 @@ def _apply_wallet_credits(
         if percents
         else Decimal("0")
     )
+
+    if school_class.teacher_id is None:
+        return credits, class_average
+
     teacher_points = int(
         (class_average / Decimal("100") * Decimal(rule.teacher_points_per_100)).quantize(
             Decimal("1")
         )
     )
-
-    assert school_class.teacher_id is not None
     teacher_wallet = get_or_create_wallet(
         db,
         owner_type=WalletOwnerType.TEACHER,

@@ -95,11 +95,7 @@ def build_register_summary(
     student_ids = set(attendance_map) | set(uniform_map) | set(homework_map)
     total = len(student_ids)
 
-    rule = None
-    try:
-        rule = get_active_earning_rule(db)
-    except ValueError:
-        rule = None
+    rule = get_active_earning_rule(db)
 
     for student_id in student_ids:
         att = attendance_map.get(student_id)

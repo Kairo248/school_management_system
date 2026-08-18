@@ -377,7 +377,7 @@ loadClasses()
         <h2>{{ classLabel || 'Choose a class' }}</h2>
         <p class="muted">
           Mark on screen, or print the paper sheet → fill → OCR scan → review → save/submit.
-          Submit locks the day and credits wallets.
+          Submit locks the day. Wallet credits apply only when earning rules are configured.
         </p>
       </div>
       <span class="status-pill" :class="registerStatus">

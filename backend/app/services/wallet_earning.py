@@ -15,10 +15,11 @@ from app.models.wallet import Wallet, WalletEarningRule, WalletTransaction
 REFERENCE_DAILY_REGISTER = "daily_register"
 
 
-def get_active_earning_rule(db: Session) -> WalletEarningRule:
+def get_active_earning_rule(db: Session) -> WalletEarningRule | None:
     """
     Prefer wallet earning rules for the currently active term.
     Fallback: any active wallet_earning_rules row.
+    Returns None when rules are not configured yet.
     """
     from app.models.term import Term
 
@@ -33,17 +34,11 @@ def get_active_earning_rule(db: Session) -> WalletEarningRule:
         if rule is not None:
             return rule
 
-    rule = db.scalar(
+    return db.scalar(
         select(WalletEarningRule)
         .where(WalletEarningRule.is_active.is_(True))
         .order_by(WalletEarningRule.id.desc())
     )
-    if rule is None:
-        raise ValueError(
-            "No active wallet earning rules found. Configure them under /terms "
-            "or run: python -m scripts.seed_term_rules"
-        )
-    return rule
 
 
 def calculate_daily_percent(
