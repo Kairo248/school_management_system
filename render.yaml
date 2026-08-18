@@ -1,0 +1,49 @@
+# Render Blueprint — connect this repo after pushing to GitHub.
+# 1) Create Clever Cloud MySQL first and paste DATABASE_URL into the API service.
+# 2) Deploy, copy the API URL, then set VITE_API_BASE_URL on the static site and redeploy frontend.
+
+services:
+  - type: web
+    name: campus-register-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: bash start.sh
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: DATABASE_SSL
+        value: "true"
+      - key: OCR_PROVIDER
+        value: mock
+      - key: JWT_ALGORITHM
+        value: HS256
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "60"
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: APP_NAME
+        value: School Student Management System
+
+  - type: web
+    name: campus-register-web
+    runtime: static
+    rootDir: frontend
+    plan: free
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        sync: false
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

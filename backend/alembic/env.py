@@ -1,10 +1,9 @@
 from logging.config import fileConfig
 
 from alembic import context
-from sqlalchemy import engine_from_config, pool
 
 from app.core.config import settings
-from app.core.database import Base
+from app.core.database import Base, engine
 import app.models  # noqa: F401  # ensures all models are registered on Base.metadata
 
 # Alembic Config object (reads alembic.ini)
@@ -36,14 +35,8 @@ def run_migrations_offline() -> None:
 
 
 def run_migrations_online() -> None:
-    """Connect to MySQL and apply migrations."""
-    connectable = engine_from_config(
-        config.get_section(config.config_ini_section, {}),
-        prefix="sqlalchemy.",
-        poolclass=pool.NullPool,
-    )
-
-    with connectable.connect() as connection:
+    """Connect to MySQL and apply migrations (reuses app engine, incl. SSL)."""
+    with engine.connect() as connection:
         context.configure(
             connection=connection,
             target_metadata=target_metadata,

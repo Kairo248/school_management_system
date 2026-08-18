@@ -1,3 +1,4 @@
+import ssl
 from collections.abc import Generator
 
 from sqlalchemy import create_engine
@@ -15,10 +16,14 @@ class Base(DeclarativeBase):
 
 
 # Engine = connection factory to MySQL
-engine = create_engine(
-    settings.database_url,
-    pool_pre_ping=True,  # checks connection health before using it
-)
+_engine_kwargs: dict = {
+    "pool_pre_ping": True,  # checks connection health before using it
+}
+if settings.database_ssl:
+    # Clever Cloud MySQL typically requires TLS
+    _engine_kwargs["connect_args"] = {"ssl": ssl.create_default_context()}
+
+engine = create_engine(settings.database_url, **_engine_kwargs)
 
 # SessionLocal = factory that creates DB sessions (one unit of work)
 SessionLocal = sessionmaker(

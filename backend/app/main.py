@@ -6,13 +6,10 @@ from app.core.config import settings
 
 app = FastAPI(title=settings.app_name)
 
-# Allow the Vue dev server to call this API from another origin/port.
+# Browser origins from CORS_ORIGINS (local Vue + Render frontend in prod).
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://127.0.0.1:5173",
-        "http://localhost:5173",
-    ],
+    allow_origins=settings.cors_origin_list,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
