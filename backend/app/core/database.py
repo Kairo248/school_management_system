@@ -20,8 +20,12 @@ _engine_kwargs: dict = {
     "pool_pre_ping": True,  # checks connection health before using it
 }
 if settings.database_ssl:
-    # Clever Cloud MySQL typically requires TLS
-    _engine_kwargs["connect_args"] = {"ssl": ssl.create_default_context()}
+    # Clever Cloud requires TLS but uses a chain that fails default CA verify.
+    # Traffic is still encrypted; hostname/CA verify is relaxed for managed MySQL.
+    _ssl_ctx = ssl.create_default_context()
+    _ssl_ctx.check_hostname = False
+    _ssl_ctx.verify_mode = ssl.CERT_NONE
+    _engine_kwargs["connect_args"] = {"ssl": _ssl_ctx}
 
 engine = create_engine(settings.database_url, **_engine_kwargs)
 
